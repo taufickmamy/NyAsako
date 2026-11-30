@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import logo from "../../assets/ASlogo.png";
 import Avatar from "../common/Avatar";
+import ConfirmDialog from "../common/ConfirmDialog";
 import Icon from "../common/Icon";
 import { getNavigationFor } from "../../config/navigation";
 import { useAuth } from "../../context/AuthContext";
@@ -19,6 +21,7 @@ export default function Sidebar({ open, onClose }) {
   const { user, logout } = useAuth();
   const { workspace, memberCount, currentRole } = useWorkspace();
   const sections = getNavigationFor(user);
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
 
   return (
     <aside
@@ -93,13 +96,25 @@ export default function Sidebar({ open, onClose }) {
         </div>
         <button
           type="button"
-          onClick={logout}
+          onClick={() => setConfirmLogoutOpen(true)}
           className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 dark:text-slate-300 dark:hover:bg-red-500/10 dark:hover:text-red-400"
         >
           <Icon name="logout" className="h-5 w-5" />
           Se déconnecter
         </button>
       </div>
+      {confirmLogoutOpen && (
+        <ConfirmDialog
+          title="Se déconnecter"
+          description="Voulez-vous vraiment vous déconnecter de votre compte NyAsako ? Votre session en cours sera fermée."
+          confirmLabel="Se déconnecter"
+          onConfirm={() => {
+            setConfirmLogoutOpen(false);
+            logout();
+          }}
+          onClose={() => setConfirmLogoutOpen(false)}
+        />
+      )}
     </aside>
   );
 }

@@ -10,6 +10,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useWorkspace } from "../../context/WorkspaceContext";
 import { workspaceRoleLabel } from "../../utils/constants";
 import { isAdmin, roleLabel } from "../../utils/roles";
+import ConfirmDialog from "../common/ConfirmDialog";
 
 /** Barre supérieure : menu mobile, titre de page, recherche, notifications, profil. */
 export default function Topbar({ onMenuClick }) {
@@ -27,6 +28,8 @@ export default function Topbar({ onMenuClick }) {
     navigate(value ? `/projects?q=${encodeURIComponent(value)}` : "/projects");
   }
 
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+
   const menuItems = [
     { label: "Mon profil", icon: "user", to: "/settings/profile" },
     { label: "Espace de travail", icon: "settings", to: "/settings/workspace" },
@@ -34,7 +37,7 @@ export default function Topbar({ onMenuClick }) {
       ? [{ label: "Administration", icon: "shield", to: "/admin/users" }]
       : []),
     { separator: true },
-    { label: "Se déconnecter", icon: "logout", danger: true, onClick: logout },
+    { label: "Se déconnecter", icon: "logout", danger: true, onClick: () => setConfirmLogoutOpen(true) },
   ];
 
   const workspaceItems = [
@@ -140,6 +143,18 @@ export default function Topbar({ onMenuClick }) {
           label="Menu du compte"
         />
       </div>
+      {confirmLogoutOpen && (
+        <ConfirmDialog
+          title="Se déconnecter"
+          description="Voulez-vous vraiment vous déconnecter de votre compte NyAsako ? Votre session en cours sera fermée."
+          confirmLabel="Se déconnecter"
+          onConfirm={() => {
+            setConfirmLogoutOpen(false);
+            logout();
+          }}
+          onClose={() => setConfirmLogoutOpen(false)}
+        />
+      )}
     </header>
   );
 }

@@ -128,8 +128,9 @@ export function WorkspaceProvider({ children }) {
   const addWorkspace = useCallback(
     async (payload) => {
       const created = await workspaceApi.createWorkspace(payload);
-      await refreshWorkspaces();
-      if (created?.id) switchWorkspace(created.id);
+      const list = await refreshWorkspaces();
+      const targetId = created?.id ?? list?.[0]?.id;
+      if (targetId) switchWorkspace(targetId);
       return created;
     },
     [refreshWorkspaces, switchWorkspace]
